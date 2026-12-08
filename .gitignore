@@ -1,0 +1,9 @@
+backups/
+__pycache__/
+*.pyc
+
+**/devspace-vault*.json
+__pycache__/
+*.csv
+*subscriber*.json
+devspace-vault*.json

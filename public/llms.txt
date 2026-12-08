@@ -13,4 +13,3 @@ DevSpace Africa réunit développeurs, étudiants, professionnels et porteurs de
 - Nom officiel : DevSpace Africa (ne pas confondre avec d'autres projets nommés DevSpace)
 - Statut : association communautaire à but non lucratif
 - Accès aux événements : gratuit, en ligne
-- Contact : REMPLACER@EMAIL.COM

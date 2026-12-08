@@ -1,0 +1,30 @@
+{
+    "passes": [
+        {
+            "titre": "SuguPrix, avec Rokia Maïga",
+            "description": "Présentation d'une plateforme qui suit les prix du riz et du sorgho au Mali : comment elle fonctionne, ce qu'elle apporte, et les défis du projet.",
+            "date": "2026-11-28",
+            "lieu": "En ligne, Google Meet",
+            "lien": "",
+            "debut": "20:30",
+            "fin": "21:30",
+            "resume": "Lors de la session du 28 novembre 2026, Rokia Maïga a présenté SuguPrix, un outil de suivi des prix et des commandes de céréales au Mali. Le projet répond à la difficulté de comparer des prix variables selon les marchés. Il distingue trois rôles : collecte, administration et commerce. La présentation a abordé la comparaison géographique des prix, leur évolution, les alertes et les prévisions à sept jours.",
+            "replaySource": "https://lnkd.in/dSqN8H-7",
+            "source": "https://fr.linkedin.com/posts/devspace-africa_devspaceafrica-suguprix-agritech-activity-7533606661949743106-1473",
+            "replay": "https://www.youtube.com/watch?v=ZT-B7s2_dWA"
+        },
+        {
+            "titre": "Ouessè.com",
+            "date": "2026-10-17",
+            "description": "Première session DevSpace Live, avec Ézéchiel Tchokponhoue. Environ 15 participants.",
+            "slug": "ouesse-com"
+        }
+    ],
+    "avenir": [],
+    "chiffres": {
+        "membres": null,
+        "pays": null,
+        "participants": null,
+        "partenaires": null
+    }
+}

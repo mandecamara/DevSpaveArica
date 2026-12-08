@@ -1,0 +1,4 @@
+# Site statique. La synchronisation YouTube est facultative et s'effectue au build.
+[build]
+  publish = "public"
+  command = "python3 tools/sync_youtube.py"

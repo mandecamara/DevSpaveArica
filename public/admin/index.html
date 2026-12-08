@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="robots" content="noindex,nofollow">
+        <title>Administration | DevSpace Africa</title>
+        <link rel="icon" href="../logo.png">
+        <link rel="stylesheet" href="../style.css">
+        <link rel="stylesheet" href="admin.css">
+        <script type="module" src="admin.js"></script>
+    </head>
+    <body>
+        <header class="header">
+            <div class="container nav"><a class="brand" href="../"><img src="../logo.png" width="46" height="46" alt=""><span>DevSpace<span class="accent">Africa</span><small>ADMINISTRATION</small></span></a><a class="text-link" href="../">← Site public</a></div>
+        </header>
+        <main class="container admin-main">
+            <section id="gate" class="admin-card gate">
+                <div class="eyebrow">ESPACE DE TRAVAIL PRIVÉ</div>
+                <h1 id="gate-title">Coffre administrateur</h1>
+                <p id="gate-help">Initialisez votre espace de travail sur cet appareil.</p>
+                <form id="unlock">
+                    <label for="password">Mot de passe</label><input id="password" type="password" required maxlength="256" autocomplete="current-password">
+                    <div id="confirm-wrap"><label for="confirm">Confirmer le mot de passe</label><input id="confirm" type="password" maxlength="256" autocomplete="new-password"></div>
+                    <button class="button" id="unlock-btn">Ouvrir le coffre</button>
+                </form>
+                <label class="file-label" for="restore">Restaurer un coffre chiffré</label><input type="file" id="restore" accept=".json,application/json">
+                <p class="hint">Le mot de passe n’est jamais enregistré. Le coffre est propre à ce navigateur ; conservez une sauvegarde chiffrée.</p>
+                <p class="msg" id="gate-msg" role="status"></p>
+            </section>
+            <section id="workspace" hidden>
+                <div class="admin-heading">
+                    <div>
+                        <div class="eyebrow">TABLEAU DE BORD</div>
+                        <h1>Gérer DevSpace Africa.</h1>
+                        <p>Préparez vos publications et exportez les fichiers publics.</p>
+                    </div>
+                    <button class="button outline-dark" id="lock">Verrouiller</button>
+                </div>
+                <div class="admin-note"><strong>Mode statique</strong> — Les modifications sont enregistrées dans le coffre local chiffré. Elles ne deviennent publiques qu’après remplacement des fichiers et redéploiement.</div>
+                <div class="admin-stats">
+                    <div class="admin-card"><span>Événements à venir</span><strong id="stat-next">—</strong></div>
+                    <div class="admin-card"><span>Archives enregistrées</span><strong id="stat-count">0</strong></div>
+                    <div class="admin-card"><span>Abonnés (dernier import)</span><strong id="stat-subs">—</strong></div>
+                </div>
+                <div class="admin-tabs" role="group" aria-label="Navigation administration">
+                    <button data-panel="events" aria-pressed="true">Événements à venir</button>
+                    <button data-panel="archives" aria-pressed="false">Résumés des webinaires</button>
+                    <button data-panel="metrics" aria-pressed="false">Chiffres clés</button>
+                    <button data-panel="newsletter" aria-pressed="false">Newsletter</button>
+                    <button data-panel="settings" aria-pressed="false">Configuration</button>
+                    <button data-panel="publish" aria-pressed="false">Publication et sécurité</button>
+                </div>
+                <p id="status" class="msg" role="status"></p>
+                <section id="events" class="admin-panel">
+                    <div class="admin-grid">
+                        <div class="admin-card">
+                            <div class="admin-heading compact">
+                                <h2 id="list-title">Programme</h2>
+                                <button id="new-event" class="button">+ Ajouter</button>
+                            </div>
+                            <div id="event-list"></div>
+                        </div>
+                        <div class="admin-card">
+                            <h2 id="editor-title">Nouvel événement</h2>
+                            <form id="event-form">
+                                <label for="kind">Type de publication</label><select id="kind"><option value="next">Événement programmé</option><option value="archive">Archive</option></select><label for="title">Titre</label><input id="title" required maxlength="180"><label for="date">Date</label><input id="date" type="date" required>
+                                <div class="field-grid">
+                                    <div><label for="start">Début (GMT)</label><input id="start" type="time"></div>
+                                    <div><label for="end">Fin (GMT)</label><input id="end" type="time"></div>
+                                </div>
+                                <label for="place">Lieu</label><input id="place" maxlength="180"><label for="url">Lien d’inscription HTTPS</label><input id="url" type="url" maxlength="2000"><label for="desc">Description</label><textarea id="desc" required maxlength="3000"></textarea><label for="replay">Lien du replay YouTube (archives)</label><input id="replay" type="url" maxlength="2000" placeholder="https://www.youtube.com/watch?v=…">
+                                <p class="hint">Lien de la vidéo, du live ou du Short. Facultatif.</p>
+                                <label for="replaySource">Lien de replay annoncé (LinkedIn, facultatif)</label><input id="replaySource" type="url" maxlength="2000" placeholder="https://lnkd.in/…"><label for="summary">Résumé détaillé (archives, texte simple)</label><textarea id="summary" maxlength="20000"></textarea><button class="button">Enregistrer dans le coffre</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+                <section id="metrics" class="admin-panel" hidden>
+                    <div class="admin-card">
+                        <h2>Chiffres clés du site</h2>
+                        <p>Les événements à venir et les archives sont calculés automatiquement. Renseignez uniquement des chiffres vérifiés ; laissez vide si inconnu.</p>
+                        <form id="metrics-form">
+                            <div class="field-grid">
+                                <div><label for="metric-membres">Membres</label><input id="metric-membres" type="number" min="0" max="999999999" step="1"></div>
+                                <div><label for="metric-pays">Pays représentés</label><input id="metric-pays" type="number" min="0" max="999999999" step="1"></div>
+                                <div><label for="metric-participants">Participants cumulés</label><input id="metric-participants" type="number" min="0" max="999999999" step="1"></div>
+                                <div><label for="metric-partenaires">Partenaires</label><input id="metric-partenaires" type="number" min="0" max="999999999" step="1"></div>
+                            </div>
+                            <button class="button">Enregistrer les chiffres</button>
+                        </form>
+                    </div>
+                </section>
+                <section id="newsletter" class="admin-panel" hidden>
+                    <div class="admin-grid">
+                        <div class="admin-card">
+                            <h2>Service newsletter</h2>
+                            <p>Les inscriptions sont collectées par Netlify Forms si Buttondown n’est pas configuré. Buttondown permet ensuite la gestion des abonnements, les envois et les désinscriptions.</p>
+                            <a class="button" href="https://buttondown.com/" target="_blank" rel="noopener noreferrer">Ouvrir Buttondown ↗</a>
+                            <form id="newsletter-settings">
+                                <label for="newsletterUsername">Nom d’utilisateur Buttondown</label><input id="newsletterUsername" maxlength="80" pattern="[a-zA-Z0-9_\-]+" placeholder="devspace-africa">
+                                <p class="hint">Nom public, pas de clé API. Laissez vide pour utiliser Netlify Forms (détection activée et site redéployé).</p>
+                                <button class="button">Enregistrer</button>
+                            </form>
+                        </div>
+                        <div class="admin-card">
+                            <h2>Copie locale des abonnés</h2>
+                            <p class="hint">Importez le CSV de Netlify Forms ou de Buttondown. La copie est chiffrée, non synchronisée et ne permet pas de modifier les abonnements actifs.</p>
+                            <label for="subscriber-file">Importer un CSV (remplace la copie)</label><input id="subscriber-file" type="file" accept=".csv,text/csv">
+                            <p id="subscriber-date" class="hint"></p>
+                            <label for="subscriber-search">Rechercher une adresse</label><input id="subscriber-search" type="search" placeholder="Adresse e-mail">
+                            <div id="subscriber-list" class="subscriber-list"></div>
+                            <p id="subscriber-count" class="hint" role="status"></p>
+                            <button id="clear-subs" class="button outline-dark">Effacer la copie locale</button>
+                        </div>
+                    </div>
+                </section>
+                <section id="settings" class="admin-panel" hidden>
+                    <div class="admin-card">
+                        <h2>Coordonnées et services publics</h2>
+                        <p class="hint">Ces valeurs sont destinées à config.json, un fichier public. N’y placez jamais de secret serveur.</p>
+                        <form id="config-form">
+                            <p class="hint">Les liens du site publié peuvent être repris dans votre coffre sans modifier les autres paramètres.</p>
+                            <button type="button" class="button outline-dark" id="sync-social">Reprendre les liens du site publié</button>
+                            <p class="hint">Pour récupérer les nouvelles archives publiées sans écraser vos brouillons, utilisez le bouton ci-dessous. Les champs existants ne sont pas remplacés.</p>
+                            <button type="button" class="button outline-dark" id="sync-archives">Importer les nouvelles archives et replays</button><label for="whatsapp">Lien officiel WhatsApp (groupe ou chaîne)</label><input id="whatsapp" type="url" maxlength="2000"><label for="linkedin">LinkedIn</label><input id="linkedin" type="url" maxlength="2000"><label for="facebook">Facebook</label><input id="facebook" type="url" maxlength="2000"><label for="youtube">Chaîne YouTube officielle</label><input id="youtube" type="url" maxlength="2000" placeholder="https://www.youtube.com/@VotreChaine"><label for="email">Adresse de contact</label><input id="email" type="email" maxlength="254"><label for="web3formsAccessKey">Clé publique Web3Forms (facultative, repli hors Netlify)</label><input id="web3formsAccessKey" maxlength="100"><button class="button">Enregistrer la configuration</button>
+                        </form>
+                    </div>
+                </section>
+                <section id="publish" class="admin-panel" hidden>
+                    <div class="admin-grid">
+                        <div class="admin-card">
+                            <h2>Publier les changements</h2>
+                            <p>Téléchargez les deux fichiers, remplacez ceux du dossier public/ dans le dépôt, puis effectuez un commit GitHub.</p>
+                            <div class="stack"><button id="export-events" class="button">Exporter events.json</button><button id="export-config" class="button">Exporter config.json</button></div>
+                            <p class="hint">Ces exports sont en clair car ils alimentent le site public. Les anciens résumés HTML restent dans public/live/. Les abonnés ne sont jamais inclus dans les exports publics.</p>
+                        </div>
+                        <div class="admin-card">
+                            <h2>Sauvegarde et mot de passe</h2>
+                            <p>Le fichier de sauvegarde contient uniquement des données chiffrées.</p>
+                            <div class="stack"><button id="backup" class="button">Télécharger le coffre chiffré</button></div>
+                            <form id="change-password"><label for="new-password">Nouveau mot de passe (14 caractères min.)</label><input id="new-password" type="password" required minlength="14" maxlength="256" autocomplete="new-password"><label for="repeat-password">Confirmation</label><input id="repeat-password" type="password" required maxlength="256" autocomplete="new-password"><button class="button outline-dark">Changer le mot de passe</button></form>
+                            <p class="hint">Le changement ne modifie pas les anciennes sauvegardes. Impossible de récupérer un coffre sans son mot de passe.</p>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </main>
+        <footer class="admin-footer">
+            <div class="container">DevSpace Africa · Administration locale · HTTPS requis hors localhost</div>
+        </footer>
+    </body>
+</html>
