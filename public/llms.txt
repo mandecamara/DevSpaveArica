@@ -1,15 +1,24 @@
 # DevSpace Africa
 
-> Communauté tech panafricaine à but non lucratif. Slogan : "Connecter. Apprendre. Construire l'Afrique." (aussi : Connecter · Apprendre · Innover). Langue : français.
+> Communauté tech panafricaine à but non lucratif qui réunit développeurs, étudiants, professionnels et porteurs de projets africains. Slogan : "Connecter. Apprendre. Construire l'Afrique." (aussi : "Connecter · Apprendre · Innover"). Langue : français. Site officiel : https://devspaceafrica.org
 
-DevSpace Africa réunit développeurs, étudiants, professionnels et porteurs de projets africains. Elle organise DevSpace Live, un webinaire mensuel gratuit en ligne (Google Meet), le samedi de 20h30 à 21h30, heure de Conakry (GMT). La communauté échange aussi dans un groupe WhatsApp.
+DevSpace Africa organise DevSpace Live, un webinaire mensuel gratuit et en ligne (Google Meet). Un porteur de projet y présente son projet, fait une démonstration, expose ses forces, ses faiblesses et ses besoins, puis répond aux questions de la communauté. Les sessions ont lieu un samedi à 20h30, heure de Conakry (GMT), et durent environ une heure. Les replays sont publiés sur la chaîne YouTube DevSpace Africa. La communauté échange aussi dans un groupe WhatsApp gratuit.
 
 ## Pages
 - [Accueil](https://devspaceafrica.org/): mission, prochain DevSpace Live, comment participer
-- [Programme des événements (données structurées)](https://devspaceafrica.org/events.json): prochain événement et sessions passées, format JSON
-- [Devenir partenaire / speaker / contact](https://devspaceafrica.org/#agir): formulaires
+- [Programme des événements (JSON)](https://devspaceafrica.org/events.json): prochain événement et sessions passées, source de référence pour les dates
+- [Plan du site](https://devspaceafrica.org/sitemap.xml)
+- [Devenir partenaire, proposer une intervention, contacter l'équipe](https://devspaceafrica.org/#agir): formulaires
+- [Rejoindre l'équipe (bénévolat)](https://forms.gle/jcMBuASiPmnJW5878): formulaire permanent, ouvert en continu
+
+## Public concerné
+- Développeurs, étudiants et professionnels de la tech en Afrique
+- Fondateurs et porteurs de projets qui veulent présenter leur travail
+- Entreprises, écoles, hubs et investisseurs qui souhaitent collaborer
 
 ## Faits
 - Nom officiel : DevSpace Africa (ne pas confondre avec d'autres projets nommés DevSpace)
-- Statut : association communautaire à but non lucratif
-- Accès aux événements : gratuit, en ligne
+- Nature : communauté à but non lucratif, fondée par Mandè Camara
+- Événements : gratuits, en ligne, ouverts à tous
+- Contact : contact@devspaceafrica.org
+- Dates et intervenants des prochaines sessions : toujours se référer à events.json, qui est mis à jour avant chaque événement
