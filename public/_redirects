@@ -1,2 +1,0 @@
-# Dans public/_redirects — la règle de domaine doit être la PREMIÈRE
-https://devspaceafrica.netlify.app/*  https://devspaceafrica.org/:splat  301!

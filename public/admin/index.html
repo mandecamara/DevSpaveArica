@@ -33,11 +33,11 @@
                     <div>
                         <div class="eyebrow">TABLEAU DE BORD</div>
                         <h1>Gérer DevSpace Africa.</h1>
-                        <p>Préparez vos publications et exportez les fichiers publics.</p>
+                        <p>Préparez vos publications puis publiez-les automatiquement sur le site.</p>
                     </div>
                     <button class="button outline-dark" id="lock">Verrouiller</button>
                 </div>
-                <div class="admin-note"><strong>Mode statique</strong> — Les modifications sont enregistrées dans le coffre local chiffré. Elles ne deviennent publiques qu’après remplacement des fichiers et redéploiement.</div>
+                <div class="admin-note"><strong>Site statique · publication automatique</strong> — Vos modifications restent des brouillons chiffrés jusqu’à la validation de la publication. GitHub enregistre les données et Netlify redéploie le site automatiquement.</div>
                 <div class="admin-stats">
                     <div class="admin-card"><span>Événements à venir</span><strong id="stat-next">—</strong></div>
                     <div class="admin-card"><span>Archives enregistrées</span><strong id="stat-count">0</strong></div>
@@ -52,6 +52,7 @@
                     <button data-panel="publish" aria-pressed="false">Publication et sécurité</button>
                 </div>
                 <p id="status" class="msg" role="status"></p>
+                <p><button type="button" class="button" id="open-publish">Publier sur le site</button></p>
                 <section id="events" class="admin-panel">
                     <div class="admin-grid">
                         <div class="admin-card">
@@ -131,7 +132,26 @@
                     <div class="admin-grid">
                         <div class="admin-card">
                             <h2>Publier les changements</h2>
-                            <p>Téléchargez les deux fichiers, remplacez ceux du dossier public/ dans le dépôt, puis effectuez un commit GitHub.</p>
+                            <p>Connectez-vous avec votre compte GitHub autorisé (MFA obligatoire). Comparez les données du dépôt et vos brouillons, puis confirmez la publication.</p>
+                            <p class="msg" id="publication-status" role="status"></p>
+                            <div class="stack">
+                                <a class="button" id="publication-login" href="/.netlify/functions/publication?action=login">Connexion GitHub sécurisée</a>
+                                <button type="button" id="publication-logout" class="button outline-dark" hidden>Déconnexion GitHub</button>
+                                <button type="button" id="publication-preview" class="button" disabled>Comparer avant publication</button>
+                                <button type="button" id="publication-load" class="button outline-dark" disabled>Reprendre les données du dépôt</button>
+                                <button type="button" id="publication-live" class="button outline-dark" disabled>Vérifier la mise en ligne</button>
+                            </div>
+                            <div id="publication-review" hidden>
+                                <h3>Vérifiez les différences</h3>
+                                <p class="hint">La confirmation remplace les deux fichiers publics par la version proposée. Une modification concurrente du dépôt annule la publication.</p>
+                                <details><summary>Version actuelle du dépôt</summary><pre class="publication-json" id="publication-before"></pre></details>
+                                <details><summary>Version proposée (vos brouillons)</summary><pre class="publication-json" id="publication-after"></pre></details>
+                                <p id="publication-diff" class="hint"></p>
+                                <label class="publication-check"><input type="checkbox" id="publication-confirm"> J’ai vérifié les modifications et les éventuelles suppressions.</label>
+                                <button type="button" class="button" id="publication-send" disabled>Confirmer et déployer automatiquement</button>
+                            </div>
+                            <h3>Exports de secours</h3>
+                            <p class="hint">Facultatifs, pour une récupération manuelle.</p>
                             <div class="stack"><button id="export-events" class="button">Exporter events.json</button><button id="export-config" class="button">Exporter config.json</button></div>
                             <p class="hint">Ces exports sont en clair car ils alimentent le site public. Les anciens résumés HTML restent dans public/live/. Les abonnés ne sont jamais inclus dans les exports publics.</p>
                         </div>
@@ -147,7 +167,7 @@
             </section>
         </main>
         <footer class="admin-footer">
-            <div class="container">DevSpace Africa · Administration locale · HTTPS requis hors localhost</div>
+            <div class="container">DevSpace Africa · Coffre local et publication sécurisée · HTTPS requis</div>
         </footer>
     </body>
 </html>

@@ -7,3 +7,9 @@ __pycache__/
 *.csv
 *subscriber*.json
 devspace-vault*.json
+
+.env
+.env.*
+!.env.example
+.netlify/
+node_modules/

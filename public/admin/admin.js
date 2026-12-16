@@ -1,3 +1,4 @@
+import { canonical, publicConfig } from './publication-data.mjs';
 import { socialUrl, replayUrl, replaySourceUrl } from '../social.mjs';
 import { createKey, seal, unseal, validateEnvelope } from './vault.js';
 import { normalize, validDate, metricNames, endOf, readSubscribers, usernamePattern, publicEvents } from './data.js';
@@ -39,6 +40,7 @@ async function persist(next, newKey = key, newSalt = salt) {
     localStorage.setItem(STORE, JSON.stringify(envelope));
     stored = envelope;
     state = next;
+    invalidatePublication();
     key = newKey;
     salt = newSalt;
 }
@@ -58,6 +60,9 @@ function lock() {
     if (busy)
         return;
     clearTimeout(timer);
+    invalidatePublication();
+    setPublicationAuth(false);
+    publicationRequest('logout', {}).catch(() => {});
     key = null;
     salt = null;
     state = null;
@@ -160,6 +165,7 @@ $('unlock').addEventListener('submit', async (e) => {
         $('workspace').hidden = false;
         $('unlock').reset();
         msg('status', 'Coffre ouvert.');
+        refreshPublicationAuth();
         switchPanel('events');
         touch();
     }
@@ -332,7 +338,7 @@ $('event-form').addEventListener('submit', async (e) => {
         if ([...next.events.avenir, ...next.events.passes].some(x => x.titre.toLocaleLowerCase('fr') === record.titre.toLocaleLowerCase('fr') && x.date === date))
             throw Error('Cette publication existe déjà.');
         (kind === 'next' ? next.events.avenir : next.events.passes).push(record);
-        if (await save(next, 'Publication enregistrée dans le coffre.'))
+        if (await save(next, 'Brouillon enregistré. Cliquez sur Publier sur le site pour le rendre public.'))
             switchPanel(kind === 'next' ? 'events' : 'archives');
     }
     catch (e) {
@@ -440,6 +446,7 @@ $('config-form').addEventListener('submit', async (e) => {
 });
 function switchPanel(panel) {
     view = panel;
+    if (panel === 'publish') refreshPublicationAuth();
     for (const x of document.querySelectorAll('[data-panel]'))
         x.setAttribute('aria-pressed', String(x.dataset.panel === panel));
     for (const p of document.querySelectorAll('.admin-panel'))
@@ -481,7 +488,7 @@ $('newsletter-settings').addEventListener('submit', async (e) => {
         ...state, config: {
             ...state.config, newsletterUsername: value
         }
-    }, 'Newsletter configurée dans le coffre. Exportez config.json.');
+    }, 'Newsletter enregistrée. Publiez les changements pour les rendre publics.');
 });
 $('subscriber-search').addEventListener('input', renderSubscribers);
 $('subscriber-file').addEventListener('change', async () => {
@@ -530,7 +537,7 @@ $('export-events').addEventListener('click', () => {
 });
 $('export-config').addEventListener('click', () => {
     if (key)
-        download('config.json', Object.fromEntries([...fields, 'newsletterUsername'].map(k => [k, state.config[k] || ''])));
+        download('config.json', publicConfig(state.config));
 });
 $('backup').addEventListener('click', () => {
     if (key)
@@ -558,3 +565,108 @@ $('change-password').addEventListener('submit', async (e) => {
         touch();
     }
 });
+
+
+// Online authorization is independent of the local vault password.
+const publicationEndpoint = '/.netlify/functions/publication';
+let publicationAuth = false, publicationPending = null, publicationBusy = false;
+function publicationMessage(value, error = false) { msg('publication-status', value, error); }
+function setPublicationAuth(value) {
+    publicationAuth = value;
+    $('publication-login').hidden = value;
+    $('publication-logout').hidden = !value;
+    $('publication-logout').disabled = publicationBusy;
+    for (const id of ['publication-preview','publication-load','publication-live']) $(id).disabled = !value || publicationBusy;
+    $('publication-send').disabled = !value || publicationBusy || !publicationPending || !$('publication-confirm').checked;
+}
+function invalidatePublication() {
+    publicationPending = null;
+    $('publication-review').hidden = true;
+    $('publication-confirm').checked = false;
+    $('publication-before').textContent = '';
+    $('publication-after').textContent = '';
+    $('publication-diff').textContent = '';
+    $('publication-send').disabled = true;
+}
+async function publicationRequest(action, body) {
+    const response = await fetch(publicationEndpoint + '?action=' + action, {credentials:'same-origin',cache:'no-store', ...(body === undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+    let result;
+    try { result = await response.json(); } catch { throw Error('Publication automatique indisponible. Vérifiez la configuration Netlify.'); }
+    if (!response.ok) {
+        if (response.status === 401) setPublicationAuth(false);
+        throw Error(result.error || 'Publication indisponible.');
+    }
+    return result;
+}
+async function refreshPublicationAuth() {
+    if (!key || publicationBusy) return;
+    const currentKey = key;
+    try {
+        await publicationRequest('session');
+        if (key !== currentKey) return;
+        setPublicationAuth(true);
+        publicationMessage('Session GitHub autorisée. Préparez la comparaison avant de publier.');
+    } catch(e) {
+        if (key !== currentKey) return;
+        setPublicationAuth(false);
+        publicationMessage(e.message, true);
+    }
+}
+function publicDraft() { return {events:publicEvents(state.events),config:publicConfig(state.config)}; }
+function eventChanges(before, after) {
+    const map = data => new Map(['avenir','passes'].flatMap(kind => (data.events[kind] || []).map(e => [kind+' · '+e.date+' · '+e.titre,canonical(e)])));
+    const a=map(before), b=map(after), changes=[];
+    for (const [id,value] of a) if (!b.has(id)) changes.push('SUPPRESSION : '+id); else if (b.get(id)!==value) changes.push('MODIFICATION : '+id);
+    for (const id of b.keys()) if (!a.has(id)) changes.push('AJOUT : '+id);
+    if (canonical(before.events.chiffres)!==canonical(after.events.chiffres)) changes.push('Chiffres clés modifiés.');
+    for (const k of Object.keys(after.config)) if (before.config[k]!==after.config[k]) changes.push('Configuration modifiée : '+k);
+    return changes.join('\n') || 'Aucune différence de contenu détectée.';
+}
+async function publicationTask(fn) {
+    if (!key || busy || publicationBusy || !publicationAuth) return;
+    publicationBusy = true; busy = true; setPublicationAuth(publicationAuth);
+    try { await fn(); }
+    catch (e) { invalidatePublication(); publicationMessage(e.message, true); }
+    finally { busy = false; publicationBusy = false; setPublicationAuth(publicationAuth); touch(); }
+}
+$('open-publish').addEventListener('click', () => { if (key && !busy) switchPanel('publish'); });
+$('publication-logout').addEventListener('click', async () => {
+    try { await publicationRequest('logout', {}); publicationMessage('Déconnecté.'); }
+    catch (e) { publicationMessage(e.message, true); }
+    finally { invalidatePublication(); setPublicationAuth(false); }
+});
+$('publication-preview').addEventListener('click', () => publicationTask(async () => {
+    invalidatePublication();
+    const remote = await publicationRequest('snapshot'), draft = publicDraft();
+    publicationPending = {revision:remote.revision,data:draft};
+    $('publication-before').textContent = JSON.stringify(remote.data,null,2);
+    $('publication-after').textContent = JSON.stringify(draft,null,2);
+    $('publication-diff').textContent = eventChanges(remote.data,draft);
+    $('publication-review').hidden = false;
+    publicationMessage('Comparez les deux versions. Vos abonnés et le coffre chiffré ne seront pas envoyés.');
+}));
+$('publication-confirm').addEventListener('change', () => setPublicationAuth(publicationAuth));
+$('publication-send').addEventListener('click', () => publicationTask(async () => {
+    if (!publicationPending || !$('publication-confirm').checked || canonical(publicDraft()) !== canonical(publicationPending.data)) throw Error('Relancez la comparaison.');
+    const result = await publicationRequest('publish',publicationPending);
+    invalidatePublication();
+    publicationMessage(result.changed ? 'Commit GitHub accepté ('+result.commit.slice(0,8)+'). Netlify doit maintenant redéployer. Vérifiez la mise en ligne.' : 'Aucun nouveau commit : le dépôt contient déjà ces données. Vérifiez la mise en ligne.');
+}));
+$('publication-load').addEventListener('click', () => publicationTask(async () => {
+    if (!confirm('Remplacer vos brouillons publics par la version GitHub ? Sauvegardez votre coffre avant si nécessaire. Les abonnés privés seront conservés.')) return;
+    const remote = await publicationRequest('snapshot');
+    await persist(validateState({...state,events:remote.data.events,config:remote.data.config}));
+    render(); newEvent();
+    publicationMessage('Données GitHub reprises dans le coffre.');
+}));
+$('publication-live').addEventListener('click', () => publicationTask(async () => {
+    const remote=await publicationRequest('snapshot');
+    const [events,config]=await Promise.all([fetchJson('../events.json'),fetchJson('../config.json')]);
+    const live=canonical({events,config})===canonical(remote.data);
+    publicationMessage(live ? 'Vérifié : les données actuelles du dépôt sont accessibles sur le site public.' : 'Le site ne correspond pas encore au dépôt. Consultez les déploiements Netlify (en cours ou en échec).',!live);
+}));
+const oauthResult = new URLSearchParams(location.search).get('publication');
+if (oauthResult) {
+    history.replaceState(null,'',location.pathname);
+    msg('gate-msg',oauthResult === 'connected' ? 'Connexion GitHub réussie. Déverrouillez votre coffre pour publier.' : 'Connexion refusée : compte non autorisé, MFA désactivé ou erreur OAuth.',oauthResult !== 'connected');
+}

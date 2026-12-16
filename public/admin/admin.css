@@ -239,3 +239,9 @@
 .admin-card input[type=file] {
   max-width: 100%;
 }
+
+.publication-json { max-height: 20rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; padding: .7rem; border: 1px solid #d6d6d6; }
+#publication-diff { white-space: pre-wrap; overflow-wrap: anywhere; }
+#publication-review { margin: 1rem 0; }
+.publication-check { display: flex; align-items: flex-start; gap: .5rem; margin: .8rem 0; }
+.publication-check input { width: auto; flex: none; }
